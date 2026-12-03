@@ -1,6 +1,6 @@
 ---
-description: Introduction to Arduino, circuits, and C family programming languages
+description: Introduction to App Development, Kivy, and Intermediate Python.
 ---
 
-# OLD Arduino Robotics 8
+# Robotics 8
 
