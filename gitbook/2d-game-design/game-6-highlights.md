@@ -1,4 +1,4 @@
-# Game 6 Highlights
+# Game 5: Platformer Highlights
 
 ## Due to time, we will cover the following:
 
@@ -17,25 +17,20 @@
 ## Platformer Movement Script
 
 ```
-// Run This Function in END STEP event
-/*
- INSTRUCTIONS: 
- This function requires passing in arguments playerSpeed (not hspeed or speed) 
- and a gravity value.
- 
- You should also make an optional argument maxFall with a value of 15
- 
- In addition, you need to have two variables in the create event
- of your object:
- 
-     jumpSpeed = 0
-     canJump = true
-	 
-optional:  Jumping variable (needed in create if you are going to have
-		   a jumping animation (controlled in step).
 
+/* 
+INSTRUCTIONS: 
+Run This Function in END STEP event
+
+In addition, you need to have a few variables in the create event
+of your object:
+    jumpSpeed = 0
+    canJump = true
+    playerSpeed = 5
+    jumping = false
+    maxFall = 15
+    grav = 1
 */
-
 
 
 /*********************/
@@ -43,34 +38,24 @@ optional:  Jumping variable (needed in create if you are going to have
 /*********************/
 
 var move = -keyboard_check(vk_left) + keyboard_check(vk_right);
-var collision = instance_place(x+playerSpeed, y+vspeed, all);
 
-// You are moving right
-if (move == 1){
-	
-	if (collision < 0 or !object_get_solid(collision.object_index)){
-		x += playerSpeed;
-	}
-	
-	// Move to wall, if there is a SOLID wall to your right
-	else{  
-		move_contact_solid(0, playerSpeed);
-	}
+// Moving right
+if (move == 1) {
+    // place_free checks ONLY against solid objects, ignoring non-solids
+    if (place_free(x + playerSpeed, y)) {
+        x += playerSpeed;
+    } else {  
+        move_contact_solid(0, playerSpeed);
+    }
 }
-
-// You are moving left
-else if (move == -1){
-	collision = instance_place(x-playerSpeed, y+vspeed, all)
-	if ( collision < 0 or !object_get_solid(collision.object_index)){
-		x -= playerSpeed;
-	}
-	
-	// Move to wall, if there is a solid wall to your left
-	else{
-		move_contact_solid(180, playerSpeed);		
-	}
+// Moving left
+else if (move == -1) {
+    if (place_free(x - playerSpeed, y)) {
+        x -= playerSpeed;
+    } else {
+        move_contact_solid(180, playerSpeed);
+    }
 }
-
 
 
 /*******************/
@@ -78,41 +63,37 @@ else if (move == -1){
 /*******************/
 
 jumping = false;
-collision = instance_place(x, y - jumpSpeed, all);
-// Check to see if you are in the air or are about to jump.
-if (place_empty(x, y + 1) or jumpSpeed > 0 or (collision > 0 and !object_get_solid(collision.object_index))){
-	jumping = true;
+
+// Check if there is NO solid ground 1 pixel below, or if moving upward
+if (place_free(x, y + 1) or jumpSpeed > 0) {
+    jumping = true;
 }
 
-// if you are jumping...
-if (jumping){
-	
-	
-	// Move up or down if there is no collision this frame.
-	if (collision < 0 or !object_get_solid(collision.object_index)){
-		y -= jumpSpeed;
-	}
-	
-	// Check for a SOLID object below you
-	else if (jumpSpeed < 0  and  object_get_solid(collision.object_index)){
-		move_contact_solid(270, jumpSpeed)
-		jumpSpeed = 0
-	}
-	
-	// Check for a SOLID object above you
-	else if (jumpSpeed > 0  and  object_get_solid(collision.object_index)){
-		move_contact_solid(90, jumpSpeed)
-		jumpSpeed = -0.1
-	}
-	jumpSpeed -= grav;
-	if (jumpSpeed < -maxFall){
-		jumpSpeed = -maxFall;
-	}
+if (jumping) {
+    // Move up or down if no SOLID object is in the way
+    if (place_free(x, y - jumpSpeed)) {
+        y -= jumpSpeed;
+    }
+    // Hit a SOLID object below you
+    else if (jumpSpeed < 0) {
+        move_contact_solid(270, abs(jumpSpeed));
+        jumpSpeed = 0;
+    }
+    // Hit a SOLID object above you
+    else if (jumpSpeed > 0) {
+        move_contact_solid(90, abs(jumpSpeed));
+        jumpSpeed = -0.1;
+    }
+    
+    jumpSpeed -= grav;
+    if (jumpSpeed < -maxFall) {
+        jumpSpeed = -maxFall;
+    }
 }
 
-// If you are on SOLID ground, allow the player to jump again.
-if (!place_empty(x, y+1) and instance_place(x, y + 1, all) > 0 and object_get_solid( instance_place(x, y + 1, all).object_index)){
-	canJump = true;
+// If NOT free 1 pixel below (meaning you are on SOLID ground), allow jumping
+if (!place_free(x, y + 1)) {
+    canJump = true;
 }
 ```
 
@@ -160,8 +141,6 @@ else {
 	
 ```
 
-
-
 ## Enemy Move
 
 ```
@@ -185,8 +164,6 @@ else if (hspeed < 0){
 }
 ```
 
-
-
 ## Jump Attack
 
 ```
@@ -197,10 +174,6 @@ else {
 	instance_destroy(self)	
 }
 ```
-
-
-
-
 
 ## Resources
 
